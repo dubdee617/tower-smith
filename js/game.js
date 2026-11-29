@@ -726,7 +726,7 @@ function titleScreen() {
   // iPhoneは最初のタップまで音が出せないので、まず「タップしてはじめる」でタイトルの曲を鳴らす
   if (!SND.unlocked) buttons([{ t: 'タップしてはじめる', hot: true, f: () => buttons(L) }]); else buttons(L);
   log('', true); hud();
-  { const v = document.createElement('div'); v.textContent = 'ver 169'; v.style.cssText = 'position:absolute;right:6px;bottom:4px;font-size:10px;color:#fff8;text-shadow:0 0 3px #000'; t.appendChild(v); }
+  { const v = document.createElement('div'); v.textContent = 'ver 170'; v.style.cssText = 'position:absolute;right:6px;bottom:4px;font-size:10px;color:#fff8;text-shadow:0 0 3px #000'; t.appendChild(v); }
 }
 // オープニング: 絵を画面いっぱいに出し、文章を真ん中に1行ずつ浮かべて、自動で次へ進む（画面を押すと早送り）
 function intro(i) {
@@ -1455,7 +1455,7 @@ function clinic(msg) {
   const L = [{ title: G.injuries.length ? `ケガ: ${G.injuries.map(k => INJURIES[k].name).join('・')}` : 'ケガはない' }];
   const half = perk('elly') ? .5 : 1, cost = Math.floor(G.injuries.length * injuryPrice(G.maxFloor) * half);
   L.push({ t: 'ケガを治す', s: G.injuries.length ? `${cost}G` : 'ケガなし', hot: G.injuries.length > 0, off: !G.injuries.length, f: () => {
-    const note = payClinic(cost); G.injuries = []; G.hp = G.mhp; G.treated++; save();
+    const note = payClinic(cost); G.injuries = []; G.bandaged = []; G.hp = G.mhp; G.treated++; save();
     const t = G.treated, line = t >= 6 ? 'エリー[angry]「……本気で、怒っています」' : t >= 3 ? 'エリー[think]「……また、ですか。次は、もっと気をつけてください」' : 'エリー[smile]「はい、もう大丈夫です。無理はしないでくださいね」';
     clinic(`${line}${note}\n「助かったよ」`); } });
   // 2026-11-26: お祈りは別の画面で、ひとつずつ中身を全部読んでから選ぶ
@@ -2218,7 +2218,7 @@ const allDead = () => B.ms.every(x => x.hp <= 0);
 function target() { let m = B.ms[B.ti]; if (!m || m.hp <= 0) { B.ti = B.ms.findIndex(x => x.hp > 0); m = B.ms[B.ti]; } return m || B.ms[0]; }
 function apBase() { return 3 + (has('p_ap') ? 1 : 0) + (MK().ap || 0) - (hurt('rib') ? 1 : 0); }
 // ケガをした瞬間: 画面のふちが黄色く光る（やられそうな時の赤とは別）。ケガが残っている間は、うすい黄色がふちに残る（2026-11-27）
-function injuryFlash(ms) { setTimeout(() => { const z = $('injury'); if (!z) return; z.classList.remove('hit'); void z.offsetWidth; z.classList.add('hit'); sfx('wallhit', { vol: .7 }); }, ms || 0); }
+function injuryFlash(ms) { setTimeout(() => { const z = $('injury'); if (!z) return; z.classList.remove('hit'); void z.offsetWidth; z.classList.add('hit'); clearTimeout(injuryFlash.t); injuryFlash.t = setTimeout(() => z.classList.remove('hit'), 1250); sfx('wallhit', { vol: .7 }); }, ms || 0); }  /* 2026-11-29: hit を外し忘れて、治しても黄色いふちが残っていた */
 const hurt = k => G.injuries.includes(k) && !G.bandaged.includes(k);
 // ケガをする（すでに全部のケガをしていたら何もしない）
 function injure() { const k = Object.keys(INJURIES).filter(x => !hurt(x)); if (!k.length) return null; const x = pick(k); G.injuries.push(x); if (G.cur) G.cur.inj = (G.cur.inj || 0) + 1; return x; }
