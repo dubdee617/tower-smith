@@ -11,5 +11,10 @@ for u in urls:
     if not os.path.exists(f): miss.append(u); continue
     out[u] = hashlib.md5(open(f, 'rb').read()).hexdigest()[:8]
 s = s[:m.start(1)] + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + s[m.end(1):]
+mh = {}
+for f in sorted(os.listdir('assets/bgm')):
+    if f.endswith('.m4a'): mh['assets/bgm/' + f] = hashlib.md5(open('assets/bgm/' + f, 'rb').read()).hexdigest()[:8]
+m2 = re.search(r'const MUSIC_HASH = (\{.*?\});', s, re.S)
+if m2: s = s[:m2.start(1)] + json.dumps(mh, separators=(',', ':')) + s[m2.end(1):]
 open(p, 'w', encoding='utf-8').write(s)
-print(len(out), 'files', ('missing: ' + ', '.join(miss)) if miss else '')
+print(len(out), 'files,', len(mh), 'music', ('missing: ' + ', '.join(miss)) if miss else '')
