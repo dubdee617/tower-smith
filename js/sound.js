@@ -19,7 +19,10 @@ const SND = (() => {
   let cur = '', fade = 0;
   const mvol = v => { try { music.volume = Math.max(0, Math.min(1, v)); } catch (e) {} };
   function startMusic() { if (!on || !unlocked || !cur) return; const p = music.play(); if (p && p.catch) p.catch(() => {}); }
+  // 2026-12-13 Daichiさん: エンディングはヒロインの曲（romantic）、地下水路（6〜10階）は1〜5階と同じ曲
+  const BGM_ALIAS = { ending: 'romantic', stage_creepy: 'stage_dungeon' };
   function bgm(key) {
+    key = BGM_ALIAS[key] || key;
     if (!key || cur === key) return;
     cur = key; clearInterval(fade);
     const go = () => { music.src = BGM_DIR + key + '.m4a'; music.currentTime = 0; mvol(on ? VOL.bgm : 0); startMusic(); };
